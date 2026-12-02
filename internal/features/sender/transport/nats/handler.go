@@ -9,7 +9,7 @@ import (
 )
 
 type SenderService interface {
-	SendSMS(sms domain.SMSMessage) (string, error)
+	SendSMS(ctx context.Context, sms domain.SMSMessage) (string, error)
 }
 type NatsHandler struct {
 	receiverService SenderService
@@ -25,7 +25,6 @@ func (h *NatsHandler) Handle(ctx context.Context, msg nats.Message) error {
 	if err := json.Unmarshal(msg.Data, &m); err != nil {
 		return fmt.Errorf("unmarshal sms: %w", err)
 	}
-	h.receiverService.SendSMS(m)
-	fmt.Printf("got sms: phone=%s code=%s\n", m.Phone, m.Code)
+	h.receiverService.SendSMS(ctx, m)
 	return nil
 }

@@ -65,9 +65,7 @@ func (s *ReceiverService) Add(
 		_ = s.repo.MarkFailed(ctx, id, "publish: "+err.Error())
 		return fmt.Errorf("publish task %d: %w", taskDomain.ID, err)
 	}
-	if err := s.repo.MarkSent(ctx, id); err != nil {
-		return fmt.Errorf("publish task %d: %w", taskDomain.ID, err)
-	}
+
 	return nil
 }
 

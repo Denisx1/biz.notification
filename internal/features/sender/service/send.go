@@ -2,6 +2,7 @@ package sender_service
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -22,7 +23,7 @@ type SMSRequest struct {
 	StatLinkNeedProtocol bool              `json:"stat_link_need_protocol"`
 }
 
-func (s *SenderService) SendSMS(sms domain.SMSMessage) (string, error) {
+func (s *SenderService) SendSMS(ctx context.Context, sms domain.SMSMessage) (string, error) {
 
 	smsPayload := SMSRequest{
 		Sender:               "CherkasyBiz",
@@ -46,14 +47,17 @@ func (s *SenderService) SendSMS(sms domain.SMSMessage) (string, error) {
 
 	resp, err := http.DefaultClient.Do(req)
 	if err != nil {
+
 		return "", err
 	}
 	defer resp.Body.Close()
 
 	out, _ := io.ReadAll(resp.Body)
-	fmt.Println(resp.StatusCode, string(out))
-
 	if resp.StatusCode != http.StatusOK {
+		s.receiverRepo.MarkFailed(ctx, sms.ID, fmt.Sprintf("sendpulse error: %s", out))
+		return "", fmt.Errorf("sendpulse error %d: %s", resp.StatusCode, out)
+	}
+	if err := s.receiverRepo.MarkSent(ctx, sms.ID); err != nil {
 		return "", fmt.Errorf("sendpulse error %d: %s", resp.StatusCode, out)
 	}
 	return string(out), nil

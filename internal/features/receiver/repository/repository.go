@@ -85,6 +85,7 @@ func (r *ReceiverRepository) MarkExpired(ctx context.Context, id int64) error {
 }
 
 func (r *ReceiverRepository) setStatus(ctx context.Context, id int64, s domain.SMSTaskStatus, reason string) error {
+	fmt.Println(id, s, reason)
 	_, err := r.pool.Exec(ctx, `
 		UPDATE sms_tasks
 		SET status = $2,
